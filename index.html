@@ -1,0 +1,328 @@
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Open Relationship Game Survey</title>
+    <script src="https://cdn.jsdelivr.net/npm/react@18.0.0/umd/react.development.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/react-dom@18.0.0/umd/react-dom.development.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@babel/standalone/babel.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css"></link>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f0f2f5;
+        }
+        
+        .glow-effect {
+            filter: hue-rotate(0deg) saturate(1);
+            transition: all 2s ease-in-out;
+        }
+        
+        .question-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        
+        .btn-option {
+            transition: all 0.3s ease;
+        }
+        
+        .btn-option:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .life-bar {
+            height: 8px;
+            border-radius: 4px;
+            background: linear-gradient(90deg, #ff6b6b, #ffa500);
+        }
+        
+        .level-progress {
+            height: 6px;
+            border-radius: 3px;
+            background: linear-gradient(90deg, #4ecdc4, #44a08d);
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+        
+        // Questions data
+        const questions = [
+            "Naniniwala ka ba na makakatulong ang open relationship para mag-move on?",
+            "Puwede bang magpatuloy ang relasyon kahit may mga unresolved na feelings sa ex?",
+            "May pagkakataon bang magbabalik-loob sa iyong ex kahit may open relationship?",
+            "Iniisip mo ba na magkaibigan pa rin kayo ng ex kahit nagmove on na?",
+            "May mga bagay bang napansin na nagbago sa iyo dahil sa open relationship?",
+            "Mas pinipili mong magfocus sa kasalukuyang relasyon kesa sa mga past exes?",
+            "Naniniwala ka ba na may mga lessons na natutunan mula sa iyong past relationships?",
+            "Posible bang magmahal muli ng tunay habang may mga unresolved feelings sa ex?",
+            "Mas pinapahalagahan mo ba ang kasalukuyang relasyon kaysa sa mga dating ex?",
+            "Kaya mo bang maging masaya sa isang open relationship kahit may mga naiwang tanong sa past?",
+            "Tinatanggap mo ba ang ideya ng open relationship bilang solusyon sa past issues?",
+            "Mas madali bang magmove on kung may bagong kasamahan sa buhay?",
+            "Nakakatulong ba ang open relationship para mawala ang mga feelings sa past ex?",
+            "May pagkakataon bang maging jealous kahit na open relationship kayo?",
+            "Naniniwala ka ba na may kalayaan sa open relationship na hindi na nararamdaman sa monogamous na relasyon?",
+            "May mga ex ka ba na nais pa ring makipagbalikan kahit na open relationship na kayo?",
+            "Mas komportable ka bang mag-explore ng ibang relasyon habang may open relationship?",
+            "May epekto ba sa iyong kasalukuyang relasyon ang hindi pa pag-move on sa past ex?",
+            "Isang magandang ideya ba ang maging open sa bagong partner habang may unresolved feelings sa ex?",
+            "Naniniwala ka ba na dapat walang sekretong nararamdaman habang nasa open relationship?",
+            "Ang open relationship ba ay nagbibigay ng pagkakataon upang mag-heal sa mga past relationships?",
+            "Nagiging mas komplikado ba ang iyong relasyon kapag naaalala ang iyong ex?",
+            "Nais mo bang magmove on mula sa iyong ex at mag-focus sa open relationship?",
+            "Posible bang magmahal ng bagong partner ng hindi pa tapos ang process ng pag-heal?",
+            "Para sa iyo, ang open relationship ba ay isang paraan para makalimutan ang iyong ex?",
+            "May pagkakataon bang magbalik-loob sa iyong ex kung pareho na kayong naka-move on?",
+            "Mahalaga ba sa iyo na walang unresolved feelings bago magpatuloy sa open relationship?",
+            "Masakit bang makita ang iyong ex na may bagong partner habang ikaw ay nasa open relationship?",
+            "Sa iyong pananaw, ang open relationship ba ay nagbibigay ng tamang pagtingin sa mga nakaraan?",
+            "Naniniwala ka ba na ang open relationship ay mas open sa pag-usapan ang past relationships?",
+            "Kailangan bang laging malinis ang slate bago mag-enter sa open relationship?",
+            "May mga pagkakataon bang mas pinipili mong alalahanin ang mga memories mo sa ex kaysa sa kasalukuyang partner?",
+            "Nais mo bang matutunan pa ang proseso ng pagmove on bago pumasok sa open relationship?",
+            "Mahirap bang tanggapin na may ibang tao sa buhay ng iyong ex habang ikaw ay nakatuon sa open relationship?",
+            "Ang open relationship ba ay nakakatulong sa iyong emotional growth?",
+            "Mas pinipili mong mag-focus sa present kaysa magbalik-tanaw sa iyong mga ex?",
+            "Nais mo bang ibalik ang nakaraan o mag-move on na lang sa iyong ex?",
+            "Sa iyong pananaw, open relationship ba ay nangangahulugang may space pa para sa ex?",
+            "Sa open relationship, kailangan ba na mas pinapahalagahan ang kasalukuyan kaysa sa nakaraan?",
+            "May epekto ba sa iyo ang idea ng pagbabalikan ng iyong ex sa iyong open relationship?",
+            "Pwede bang maging buo ang open relationship kahit may lingering feelings sa ex?",
+            "May mas mataas na level ng trust ba sa open relationship kumpara sa monogamous relationship?",
+            "Isang magandang hakbang ba ang open relationship sa pagpapatawad sa nakaraan?",
+            "Ang open relationship ba ay isang paraan para maging mas magaan ang iyong puso?",
+            "Nagiging mas maligaya ka ba sa open relationship kaysa sa pagkakaroon ng unresolved na feelings sa ex?",
+            "Mas madali bang mag-move on kapag nahanap mo na ang tamang partner sa open relationship?",
+            "Kailangan bang ilabas ang lahat ng nararamdaman tungkol sa ex bago magpatuloy sa open relationship?",
+            "Puwede bang maging magkaibigan ang ex at ang kasalukuyang partner mo habang nasa open relationship?",
+            "Tinatanggap mo ba ang iyong past relationships bilang bahagi ng growth mo?",
+            "Sa open relationship, ang communication ba ay mas mahalaga kaysa sa hindi pagsasabi ng feelings sa ex?",
+            "Nagiging mas stable ba ang iyong kasalukuyang relasyon dahil sa open relationship?",
+            "May mga pagkakataon bang iniisip mo ang mga good memories mo sa ex habang ikaw ay nasa open relationship?",
+            "Ang open relationship ba ay nagiging sagot sa iyong mga tanong tungkol sa pagmove on?",
+            "Nagiging mas maligaya ka ba sa open relationship kahit na hindi mo pa lubos na nai-let go ang iyong ex?",
+            "May mga pagkakataon bang naaalala mo ang iyong ex sa mga importanteng moments ng open relationship?",
+            "Posible bang mag-move on ng buo habang kasalukuyang may open relationship?",
+            "Naniniwala ka ba na ang open relationship ay isang mas mature na approach sa love?",
+            "Mas madali bang maging tapat sa iyong partner sa open relationship kaysa sa monogamous relationship?",
+            "Posible bang mawala ang mga emotional baggage mula sa past habang nasa open relationship?",
+            "Mas komportable ka bang mag-share ng feelings sa kasalukuyang partner kaysa sa ex?",
+            "Tinatanggap mo ba ang ideya ng pagbabalik-loob sa iyong ex habing nasa open relationship?",
+            "Sa open relationship, naniniwala ka ba na mahalaga pa rin ang honesty?",
+            "Puwede bang magkaroon ng healthy communication kahit na may unresolved feelings sa past relationship?",
+            "Isang magandang hakbang ba ang open relationship para magpatawad sa sarili at ex?",
+            "Tinatanggap mo ba na may posibilidad na ang iyong ex ay hindi na babalik?",
+            "Mas magaan bang buhatin ang emotional baggage sa open relationship kaysa sa monogamous?",
+            "Isang malusog bang paraan ang open relationship upang mag-heal mula sa past?",
+            "Kaya mo bang balikan ang iyong ex kung pareho na kayong magka-move on?",
+            "Sa open relationship, nakatutok ka ba sa present o sa future ng relasyon?",
+            "Mas pinipili mong magfocus sa relasyon ngayon kaysa sa mga memories mo sa ex?",
+            "Tinuturing mo ba na bahagi ng growth ang pagmove on mula sa ex?",
+            "May mga pagkakataon bang mas pinapahalagahan mo ang kasalukuyan kaysa sa nakaraan?",
+            "Posible bang manatili sa open relationship nang hindi iniisip ang ex?",
+            "Naniniwala ka ba na may epekto sa kasalukuyang relasyon ang mga alaala sa ex?",
+            "Kaya mo bang magpatuloy sa open relationship kahit pa may mga unresolved feelings sa ex?",
+            "Ang open relationship ba ay isang pagkakataon upang mag-move on nang mas mabilis?",
+            "Posible bang mag-move on habang may open relationship nang walang guilt?",
+            "Isang magandang hakbang ba ang open relationship para mapabuti ang iyong sarili?",
+            "Maiiwasan ba ang jealousy sa open relationship kung hindi pa tapos ang pag-move on sa ex?",
+            "Puwede bang magtulungan ang ex at current partner upang mag-move on?"
+        ];
+        
+        function App() {
+            const [currentLevel, setCurrentLevel] = useState(1);
+            const [lives, setLives] = useState(3);
+            const [score, setScore] = useState(0);
+            const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+            const [gameOver, setGameOver] = useState(false);
+            const [showResult, setShowResult] = useState(false);
+            const [resultMessage, setResultMessage] = useState("");
+            const [selectedOption, setSelectedOption] = useState(null);
+            const [hueRotation, setHueRotation] = useState(0);
+            const imageRef = useRef(null);
+            
+            useEffect(() => {
+                const interval = setInterval(() => {
+                    setHueRotation(prev => (prev + 2) % 360);
+                }, 2000);
+                
+                return () => clearInterval(interval);
+            }, []);
+            
+            const handleAnswer = (isCorrect) => {
+                if (gameOver) return;
+                
+                setSelectedOption(isCorrect ? "correct" : "wrong");
+                
+                if (isCorrect) {
+                    setScore(prev => prev + 10);
+                    setCurrentLevel(prev => prev + 1);
+                    setLives(prev => Math.min(prev + 1, 5));
+                    setResultMessage("Correct! 🎉");
+                    speakText("Correct!");
+                } else {
+                    setLives(prev => prev - 2);
+                    setResultMessage("Wrong! 😢");
+                    speakText("Wrong!");
+                    
+                    if (lives <= 2) {
+                        setTimeout(() => {
+                            setGameOver(true);
+                        }, 1500);
+                    }
+                }
+                
+                setShowResult(true);
+                
+                setTimeout(() => {
+                    setShowResult(false);
+                    setSelectedOption(null);
+                    
+                    if (!gameOver) {
+                        setCurrentQuestionIndex(prev => prev + 1);
+                    }
+                }, 1500);
+            };
+            
+            const speakText = (text) => {
+                if ('speechSynthesis' in window) {
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = 'tl-PH'; // Tagalog language
+                    speechSynthesis.speak(utterance);
+                }
+            };
+            
+            const restartGame = () => {
+                setCurrentLevel(1);
+                setLives(3);
+                setScore(0);
+                setCurrentQuestionIndex(0);
+                setGameOver(false);
+                setShowResult(false);
+                setSelectedOption(null);
+            };
+            
+            if (gameOver) {
+                return (
+                    <div className="min-h-screen flex items-center justify-center bg-gray-100">
+                        <div className="bg-white rounded-lg shadow-xl p-8 max-w-md w-full text-center">
+                            <h2 className="text-3xl font-bold mb-4">Game Over!</h2>
+                            <p className="mb-4">Your final score: {score}</p>
+                            <button 
+                                onClick={restartGame}
+                                className="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-md transition"
+                            >
+                                Play Again
+                            </button>
+                        </div>
+                    </div>
+                );
+            }
+            
+            if (currentQuestionIndex >= questions.length) {
+                return (
+                    <div className="min-h-screen flex items-center justify-center bg-gray-100">
+                        <div className="bg-white rounded-lg shadow-xl p-8 max-w-md w-full text-center">
+                            <h2 className="text-3xl font-bold mb-4">Congratulations!</h2>
+                            <p className="mb-4">You completed all levels!</p>
+                            <p className="mb-4">Final Score: {score}</p>
+                            <button 
+                                onClick={restartGame}
+                                className="bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded-md transition"
+                            >
+                                Play Again
+                            </button>
+                        </div>
+                    </div>
+                );
+            }
+            
+            const question = questions[currentQuestionIndex];
+            
+            return (
+                <div className="min-h-screen bg-gray-100 py-8 px-4">
+                    {/* Header */}
+                    <div className="max-w-4xl mx-auto mb-8">
+                        <div className="flex justify-between items-center mb-4">
+                            <div className="bg-indigo-600 text-white px-4 py-2 rounded-full">
+                                Level: {currentLevel}
+                            </div>
+                            <div className="bg-red-500 text-white px-4 py-2 rounded-full">
+                                Lives: {lives}
+                            </div>
+                        </div>
+                        
+                        {/* Progress Bar */}
+                        <div className="w-full bg-gray-300 rounded-full h-2.5 mb-4">
+                            <div 
+                                className="level-progress h-2.5 rounded-full" 
+                                style={{ width: `${(currentQuestionIndex / questions.length) * 100}%` }}
+                            ></div>
+                        </div>
+                        
+                        {/* Score */}
+                        <div className="text-right mb-4">
+                            Score: {score}
+                        </div>
+                    </div>
+                    
+                    {/* Question Card */}
+                    <div className="max-w-2xl mx-auto">
+                        <div className="question-card p-6 text-white relative overflow-hidden">
+                            <img 
+                                ref={imageRef}
+                                src={`https://picsum.photos/seed/openrelationship${currentQuestionIndex}/800/400.jpg`} 
+                                alt="Relationship" 
+                                className="w-full h-64 object-cover rounded-lg mb-4 glow-effect"
+                                style={{ filter: `hue-rotate(${hueRotation}deg)` }}
+                            />
+                            
+                            <div className="relative z-10">
+                                <h2 className="text-2xl font-bold mb-6">Question {currentQuestionIndex + 1}</h2>
+                                <p className="text-xl mb-8">{question}</p>
+                                
+                                <div className="space-y-4">
+                                    <button 
+                                        onClick={() => handleAnswer(true)}
+                                        className={`btn-option w-full py-3 px-4 rounded-lg text-left transition ${selectedOption === "correct" ? "bg-green-500" : "bg-white text-black hover:bg-gray-100"}`}
+                                    >
+                                        Oo
+                                    </button>
+                                    
+                                    <button 
+                                        onClick={() => handleAnswer(false)}
+                                        className={`btn-option w-full py-3 px-4 rounded-lg text-left transition ${selectedOption === "wrong" ? "bg-red-500" : "bg-white text-black hover:bg-gray-100"}`}
+                                    >
+                                        Hindi
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        {/* Result Message */}
+                        {showResult && (
+                            <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
+                                <div className={`text-4xl font-bold ${selectedOption === "correct" ? "text-green-500" : "text-red-500"} animate-bounce`}>
+                                    {resultMessage}
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+        
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
